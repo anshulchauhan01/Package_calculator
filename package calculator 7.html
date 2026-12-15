@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Package Price Calculator</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS for responsive utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: '#17324d',
+            brand: '#2463a6',
+            brandSoft: '#edf4fb',
+            ink: '#1d2937',
+            muted: '#657386',
+            line: '#dce4ec',
+            canvas: '#f3f6fa',
+            emeraldBrand: '#16845b',
+          },
+          boxShadow: {
+            card: '0 16px 40px rgba(25, 49, 75, 0.10)',
+            btn: '0 7px 16px rgba(36, 99, 166, 0.20)',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-canvas text-ink font-sans antialiased py-6 px-3 sm:py-9 sm:px-4">
+
+  <main class="w-full max-w-[760px] mx-auto">
+    <!-- Page Header -->
+    <header class="mb-5">
+      <p class="m-0 mb-2 text-brand text-[11px] font-extrabold tracking-[0.14em] uppercase">
+        Travel agency tool
+      </p>
+      <h1 class="m-0 text-navy text-[26px] sm:text-[34px] font-extrabold tracking-[-0.035em] leading-tight">
+        Package Price Calculator
+      </h1>
+      <p class="mt-2 text-muted text-sm leading-relaxed">
+        Enter trip costs, add as many hotel stays as needed, set your margin and calculate the final package price.
+      </p>
+    </header>
+
+    <!-- Main Calculator Card -->
+    <section class="overflow-hidden bg-white border border-line rounded-[18px] shadow-card" aria-label="Package price calculator">
+      <!-- Card Header -->
+      <div class="bg-navy text-white px-5 py-4 sm:px-6 sm:py-5">
+        <h2 class="m-0 text-base font-bold">Package Cost Details</h2>
+        <p class="mt-1 text-[#d2dfeb] text-xs">All amounts are in Indian Rupees (₹).</p>
+      </div>
+
+      <!-- Card Body -->
+      <div class="p-5 sm:p-6">
+        <!-- Trip Details Section -->
+        <div class="flex items-center gap-2.5 mb-4 text-navy text-sm font-extrabold">
+          <span class="w-1 h-[17px] rounded-full bg-brand inline-block"></span>
+          <span>Trip Details</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="min-w-0">
+            <label for="travellers" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+              Total number of persons
+            </label>
+            <input
+              id="travellers"
+              type="number"
+              min="0"
+              step="1"
+              value="2"
+              inputmode="numeric"
+              class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+            />
+            <span class="block mt-1.5 text-muted text-[11px] leading-snug">
+              Used to calculate the automatic room allotment (2 persons per room).
+            </span>
+          </div>
+        </div>
+
+        <!-- Dynamic Hotels List Rendered From JavaScript Array -->
+        <div id="hotelsContainer" aria-live="polite"></div>
+
+        <!-- Add Another Hotel Button -->
+        <div class="mt-5">
+          <button
+            type="button"
+            id="addHotelBtn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] border border-dashed border-brand bg-brandSoft/70 hover:bg-brandSoft text-brand text-xs font-extrabold transition active:translate-y-[1px] cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>+ Add Another Hotel</span>
+          </button>
+        </div>
+
+        <hr class="my-6 border-0 h-px bg-line" />
+
+        <!-- Other Charges Section -->
+        <div class="flex items-center gap-2.5 mb-4 text-navy text-sm font-extrabold">
+          <span class="w-1 h-[17px] rounded-full bg-brand inline-block"></span>
+          <span>Other Charges</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="min-w-0">
+            <label for="vehicle" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+              Vehicle cost (total)
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#738197] text-[13px] font-semibold pointer-events-none">₹</span>
+              <input
+                id="vehicle"
+                type="number"
+                min="0"
+                step="0.01"
+                value="0"
+                inputmode="decimal"
+                class="block w-full h-11 pl-8 pr-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+              />
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <label for="extras" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+              Extra charges (optional)
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#738197] text-[13px] font-semibold pointer-events-none">₹</span>
+              <input
+                id="extras"
+                type="number"
+                min="0"
+                step="0.01"
+                value="0"
+                inputmode="decimal"
+                class="block w-full h-11 pl-8 pr-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+              />
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-6 border-0 h-px bg-line" />
+
+        <!-- Margin & GST Section -->
+        <div class="flex items-center gap-2.5 mb-4 text-navy text-sm font-extrabold">
+          <span class="w-1 h-[17px] rounded-full bg-brand inline-block"></span>
+          <span>Margin &amp; GST</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="min-w-0">
+            <label for="margin" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+              Margin percentage (%)
+            </label>
+            <input
+              id="margin"
+              type="number"
+              min="0"
+              step="0.01"
+              value="15"
+              inputmode="decimal"
+              class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+            />
+          </div>
+
+          <div class="min-w-0">
+            <label for="gst" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+              GST percentage (%)
+            </label>
+            <input
+              id="gst"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+              inputmode="decimal"
+              class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+            />
+          </div>
+        </div>
+
+        <!-- Calculate & Reset Action Buttons -->
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button
+            id="calculateBtn"
+            type="button"
+            class="w-full sm:flex-1 h-12 rounded-[10px] bg-brand hover:bg-[#1d548f] text-white text-sm font-extrabold shadow-btn transition active:translate-y-[1px] cursor-pointer"
+          >
+            Calculate Package Price
+          </button>
+
+          <button
+            id="resetBtn"
+            type="button"
+            class="w-full sm:w-auto sm:px-6 h-12 rounded-[10px] border border-[#ccd7e2] bg-[#f8fafc] hover:bg-[#eef2f6] text-[#35465a] text-sm font-extrabold transition active:translate-y-[1px] cursor-pointer"
+          >
+            Reset All
+          </button>
+        </div>
+
+        <!-- Accessible Error Message Box -->
+        <p id="errorBox" role="alert" class="hidden mt-3 px-3.5 py-2.5 rounded-lg bg-[#fef3f2] border border-[#fecdca] text-[#b42318] text-xs font-semibold"></p>
+
+        <!-- Itemized Package Price Summary -->
+        <section id="resultSection" aria-live="polite" class="hidden mt-6 border border-line rounded-[13px] overflow-hidden">
+          <div class="px-4 py-3.5 sm:px-5 bg-[#f5f8fc] border-b border-line">
+            <h3 class="m-0 text-navy text-[15px] font-bold">Package Price Summary</h3>
+            <p class="mt-1 text-muted text-[11px]">Calculated from the details entered above.</p>
+          </div>
+
+          <!-- Dynamic Itemized Breakdown Rows -->
+          <div id="resultRows" class="px-4 pt-2 pb-1 sm:px-5"></div>
+
+          <p class="m-0 px-4 pb-4 pt-2 sm:px-5 text-muted text-xs text-right">
+            Final price per person: <strong id="perPerson" class="text-navy font-extrabold">₹2,835</strong>
+          </p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <p class="mt-3.5 text-[#8491a1] text-[11px] leading-relaxed text-center">
+      Room counts are automatic by default (2 persons per room, rounded up). Click any Total rooms field to enter a manual room count for that hotel. Press Escape while in a manual room field to restore automatic room calculation. Mattress charges are calculated as mattress quantity × price per mattress per night × hotel nights. Child charges are calculated as number of children × child cost per child per night × hotel nights. Margin is applied to the base cost before GST.
+    </p>
+  </main>
+
+  <script>
+    (() => {
+      // Shorthand DOM helper
+      const byId = (id) => document.getElementById(id);
+
+      // Indian Rupee (INR) formatter using Indian numbering system (e.g. ₹1,00,000)
+      const formatINR = (value) =>
+        new Intl.NumberFormat('en-IN', {
+          style: 'currency',
+          currency: 'INR',
+          maximumFractionDigits: 2
+        }).format(value);
+
+      // Escape HTML entities when rendering user-typed text into template strings
+      const escapeHTML = (str) =>
+        String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+      // =========================================================================
+      // 1. STATE: Single Source of Truth — Array of Hotel Objects
+      // =========================================================================
+      const getAutoRoomsCount = () => {
+        const persons = Number(byId('travellers').value);
+        if (!Number.isFinite(persons) || persons <= 0) return 0;
+        return Math.ceil(persons / 2);
+      };
+
+      let hotels = [
+        {
+          location: 'Primary Stay',
+          price: 1500,
+          mattressPrice: 0,
+          mattressQty: 0,
+          nights: 3,
+          rooms: 1,
+          isManualRooms: false,
+          childrenNoBed: 0,
+          childNoBedCost: 0
+        }
+      ];
+
+      // Resolve effective room count for a hotel (automatic or manual)
+      const getEffectiveRooms = (hotel) => {
+        if (!hotel.isManualRooms) return getAutoRoomsCount();
+        const manualVal = Number(hotel.rooms);
+        return Number.isFinite(manualVal) ? manualVal : 0;
+      };
+
+      // Calculate detailed breakdown for a single hotel object
+      const getHotelCosts = (hotel) => {
+        const rooms = Math.max(0, getEffectiveRooms(hotel));
+        const nights = Math.max(0, Number(hotel.nights) || 0);
+        const price = Math.max(0, Number(hotel.price) || 0);
+        const mattressPrice = Math.max(0, Number(hotel.mattressPrice) || 0);
+        const mattressQty = Math.max(0, Number(hotel.mattressQty) || 0);
+        const childrenNoBed = Math.max(0, Number(hotel.childrenNoBed) || 0);
+        const childNoBedCost = Math.max(0, Number(hotel.childNoBedCost) || 0);
+
+        const roomCost = price * rooms * nights;
+        const mattressCost = mattressQty * mattressPrice * nights;
+        // Total number of children without extra bed × Nights to stay × Child without extra bed cost (per child, per night)
+        const childCost = childrenNoBed * nights * childNoBedCost;
+
+        return {
+          rooms,
+          nights,
+          price,
+          roomCost,
+          mattressPrice,
+          mattressQty,
+          mattressCost,
+          childrenNoBed,
+          childNoBedCost,
+          childCost,
+          total: roomCost + mattressCost + childCost
+        };
+      };
+
+      // =========================================================================
+      // 2. RENDER: Build Hotel Cards Dynamically From the `hotels` Array
+      // =========================================================================
+      function renderHotels() {
+        const autoRooms = getAutoRoomsCount();
+        const container = byId('hotelsContainer');
+
+        // Use .map() to transform each hotel object into its HTML card block
+        container.innerHTML = hotels.map((hotel, index) => {
+          if (!hotel.isManualRooms) {
+            hotel.rooms = autoRooms;
+          }
+          const costs = getHotelCosts(hotel);
+          const canRemove = hotels.length > 1;
+          const roomInputClasses = hotel.isManualRooms
+            ? 'block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15'
+            : 'block w-full h-11 px-3.5 text-brand bg-brandSoft border border-[#d7e5f3] rounded-[9px] text-sm font-extrabold outline-none cursor-pointer';
+
+          return `
+            <div class="hotel-block" data-hotel-index="${index}">
+              <hr class="my-6 border-0 h-px bg-line" />
+
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5 text-navy text-sm font-extrabold">
+                  <span class="w-1 h-[17px] rounded-full bg-brand inline-block"></span>
+                  <span>Hotel ${index + 1}</span>
+                </div>
+
+                ${canRemove ? `
+                  <button
+                    type="button"
+                    data-remove-index="${index}"
+                    aria-label="Remove Hotel ${index + 1}"
+                    class="px-3 py-1.5 rounded-lg border border-[#fecdca] bg-[#fef3f2] hover:bg-[#fee4e2] text-[#b42318] text-xs font-bold transition cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Location Input -->
+                <div class="min-w-0">
+                  <label for="hotel-location-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Hotel ${index + 1} location ${index === 0 ? '' : '(optional)'}
+                  </label>
+                  <input
+                    id="hotel-location-${index}"
+                    type="text"
+                    data-index="${index}"
+                    data-field="location"
+                    value="${escapeHTML(hotel.location)}"
+                    placeholder="Enter location"
+                    class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                  />
+                </div>
+
+                <!-- Hotel Price Per Night -->
+                <div class="min-w-0">
+                  <label for="hotel-price-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Hotel price per night
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#738197] text-[13px] font-semibold pointer-events-none">₹</span>
+                    <input
+                      id="hotel-price-${index}"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      data-index="${index}"
+                      data-field="price"
+                      value="${hotel.price}"
+                      class="block w-full h-11 pl-8 pr-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                    />
+                  </div>
+                </div>
+
+                <!-- Extra Mattress Price (Per Mattress, Per Night) -->
+                <div class="min-w-0">
+                  <label for="hotel-mattress-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Extra mattress price (per mattress, per night)
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#738197] text-[13px] font-semibold pointer-events-none">₹</span>
+                    <input
+                      id="hotel-mattress-${index}"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      data-index="${index}"
+                      data-field="mattressPrice"
+                      value="${hotel.mattressPrice}"
+                      class="block w-full h-11 pl-8 pr-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                    />
+                  </div>
+                  <span class="block mt-1.5 text-muted text-[11px] leading-snug">
+                    Enter the per-night mattress charge. It is multiplied by this hotel’s nights; leave 0 if not needed.
+                  </span>
+                </div>
+
+                <!-- Total No. of Mattresses -->
+                <div class="min-w-0">
+                  <label for="hotel-mattress-qty-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Total no. of mattresses
+                  </label>
+                  <input
+                    id="hotel-mattress-qty-${index}"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    data-index="${index}"
+                    data-field="mattressQty"
+                    value="${hotel.mattressQty}"
+                    class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                  />
+                  <span class="block mt-1.5 text-muted text-[11px] leading-snug">
+                    Enter the total number of extra mattresses required at this hotel.
+                  </span>
+                </div>
+
+                <!-- Nights to Stay -->
+                <div class="min-w-0">
+                  <label for="hotel-nights-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Nights to stay
+                  </label>
+                  <input
+                    id="hotel-nights-${index}"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    data-index="${index}"
+                    data-field="nights"
+                    value="${hotel.nights}"
+                    class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                  />
+                </div>
+
+                <!-- Total Rooms (Automatic / Manual Toggle) -->
+                <div class="min-w-0" data-room-wrapper="${index}">
+                  <label for="hotel-rooms-${index}" id="hotel-rooms-label-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    ${hotel.isManualRooms ? 'Total rooms (manual)' : 'Total rooms (automatic)'}
+                  </label>
+                  <input
+                    id="hotel-rooms-${index}"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    data-index="${index}"
+                    data-field="rooms"
+                    value="${hotel.rooms}"
+                    ${hotel.isManualRooms ? 'aria-readonly="false"' : 'readonly aria-readonly="true"'}
+                    title="Click to enter rooms manually. Press Escape to return to automatic."
+                    class="${roomInputClasses}"
+                  />
+                  <span id="hotel-rooms-hint-${index}" class="block mt-1.5 text-muted text-[11px] leading-snug">
+                    ${hotel.isManualRooms
+                      ? 'Enter the room quantity for this hotel. Press Escape to return to automatic.'
+                      : 'Calculated automatically: 2 persons per room. Click this field to edit manually.'}
+                  </span>
+                </div>
+
+                <!-- Total Number of Children Without Extra Bed -->
+                <div class="min-w-0">
+                  <label for="hotel-children-nobed-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Total number of children without extra bed
+                  </label>
+                  <input
+                    id="hotel-children-nobed-${index}"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    data-index="${index}"
+                    data-field="childrenNoBed"
+                    value="${hotel.childrenNoBed}"
+                    class="block w-full h-11 px-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                  />
+                  <span class="block mt-1.5 text-muted text-[11px] leading-snug">
+                    Enter the number of children without an extra bed.
+                  </span>
+                </div>
+
+                <!-- Child Without Extra Bed Cost (Per Child, Per Night) -->
+                <div class="min-w-0">
+                  <label for="hotel-child-cost-${index}" class="block mb-1.5 text-[#35465a] text-xs font-bold">
+                    Child without extra bed cost (per child, per night)
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#738197] text-[13px] font-semibold pointer-events-none">₹</span>
+                    <input
+                      id="hotel-child-cost-${index}"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      data-index="${index}"
+                      data-field="childNoBedCost"
+                      value="${hotel.childNoBedCost}"
+                      class="block w-full h-11 pl-8 pr-3.5 text-ink bg-white border border-[#ccd7e2] rounded-[9px] text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Hotel Subtotal Bar -->
+              <div class="flex items-center justify-between gap-3 mt-4 px-4 py-3 border border-[#d7e5f3] rounded-[10px] bg-brandSoft">
+                <span class="text-[#51667d] text-xs font-bold">
+                  Hotel ${index + 1} total: rooms + mattress + child charges
+                </span>
+                <strong id="hotel-preview-amount-${index}" class="text-brand text-lg font-extrabold tabular-nums">
+                  ${formatINR(costs.total)}
+                </strong>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Helper to refresh live preview bar for a single hotel without re-rendering DOM
+      function updateSingleHotelPreview(index) {
+        const hotel = hotels[index];
+        if (!hotel) return;
+        const costs = getHotelCosts(hotel);
+        const amountEl = byId(`hotel-preview-amount-${index}`);
+        if (amountEl) {
+          amountEl.textContent = formatINR(costs.total);
+        }
+      }
+
+      // =========================================================================
+      // 3. EVENT LISTENERS & DELEGATION
+      // =========================================================================
+
+      // Sync user input directly back into the `hotels` array without losing focus
+      byId('hotelsContainer').addEventListener('input', (event) => {
+        const target = event.target;
+        const indexAttr = target.dataset.index;
+        const field = target.dataset.field;
+        if (indexAttr === undefined || !field) return;
+
+        const index = Number(indexAttr);
+        if (!hotels[index]) return;
+
+        if (field === 'location') {
+          hotels[index].location = target.value;
+        } else {
+          hotels[index][field] = target.value === '' ? '' : Number(target.value);
+        }
+
+        updateSingleHotelPreview(index);
+      });
+
+      // Handle click events inside #hotelsContainer: Remove button & Manual Rooms toggle
+      byId('hotelsContainer').addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-index]');
+        if (removeBtn) {
+          const removeIdx = Number(removeBtn.dataset.removeIndex);
+          if (hotels.length > 1) {
+            hotels = hotels.filter((_, idx) => idx !== removeIdx);
+            renderHotels();
+          }
+          return;
+        }
+
+        // Switch Total rooms field from automatic to manual on click
+        const roomWrapper = event.target.closest('[data-room-wrapper]');
+        if (roomWrapper) {
+          const index = Number(roomWrapper.dataset.roomWrapper);
+          const hotel = hotels[index];
+          if (hotel && !hotel.isManualRooms) {
+            hotel.isManualRooms = true;
+            renderHotels();
+            const roomInput = byId(`hotel-rooms-${index}`);
+            if (roomInput) {
+              roomInput.focus();
+              roomInput.select();
+            }
+          }
+        }
+      });
+
+      // Press Escape in a manual Total rooms field to revert to automatic calculation
+      byId('hotelsContainer').addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const target = event.target;
+        if (target.dataset.field === 'rooms' && target.dataset.index !== undefined) {
+          const index = Number(target.dataset.index);
+          const hotel = hotels[index];
+          if (hotel && hotel.isManualRooms) {
+            event.preventDefault();
+            hotel.isManualRooms = false;
+            hotel.rooms = getAutoRoomsCount();
+            renderHotels();
+            const roomInput = byId(`hotel-rooms-${index}`);
+            if (roomInput) roomInput.focus();
+          }
+        }
+      });
+
+      // Add a new hotel object to the array using `.push()`
+      byId('addHotelBtn').addEventListener('click', () => {
+        hotels.push({
+          location: '',
+          price: 0,
+          mattressPrice: 0,
+          mattressQty: 0,
+          nights: 0,
+          rooms: getAutoRoomsCount(),
+          isManualRooms: false,
+          childrenNoBed: 0,
+          childNoBedCost: 0
+        });
+        renderHotels();
+      });
+
+      // Update automatic room counts and all live previews when Total persons changes
+      byId('travellers').addEventListener('input', () => {
+        const autoRooms = getAutoRoomsCount();
+
+        hotels.forEach((hotel, index) => {
+          if (!hotel.isManualRooms) {
+            hotel.rooms = autoRooms;
+            const roomInput = byId(`hotel-rooms-${index}`);
+            if (roomInput) roomInput.value = autoRooms;
+          }
+          updateSingleHotelPreview(index);
+        });
+      });
+
+      // =========================================================================
+      // 4. VALIDATION & FINAL PACKAGE PRICE CALCULATION
+      // =========================================================================
+      function showError(message) {
+        const errorBox = byId('errorBox');
+        errorBox.textContent = message;
+        errorBox.classList.remove('hidden');
+      }
+
+      function hideError() {
+        const errorBox = byId('errorBox');
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      function calculatePackage() {
+        hideError();
+
+        const persons = Number(byId('travellers').value);
+        const vehicle = byId('vehicle').value === '' ? 0 : Number(byId('vehicle').value);
+        const extras = byId('extras').value === '' ? 0 : Number(byId('extras').value);
+        const marginRate = byId('margin').value === '' ? 0 : Number(byId('margin').value);
+        const gstRate = byId('gst').value === '' ? 0 : Number(byId('gst').value);
+
+        // Validate persons
+        if (!Number.isInteger(persons) || persons < 1) {
+          showError('Please enter at least 1 person.');
+          return;
+        }
+
+        // Sync automatic rooms before validating each hotel
+        const autoRooms = Math.ceil(persons / 2);
+        hotels.forEach((hotel, index) => {
+          if (!hotel.isManualRooms) {
+            hotel.rooms = autoRooms;
+            const roomInput = byId(`hotel-rooms-${index}`);
+            if (roomInput) roomInput.value = autoRooms;
+          }
+        });
+
+        // Validate each hotel in the `hotels` array
+        for (let i = 0; i < hotels.length; i++) {
+          const h = hotels[i];
+          const price = h.price === '' ? 0 : Number(h.price);
+          const mattressPrice = h.mattressPrice === '' ? 0 : Number(h.mattressPrice);
+          const mattressQty = h.mattressQty === '' ? 0 : Number(h.mattressQty);
+          const nights = h.nights === '' ? 0 : Number(h.nights);
+          const rooms = h.rooms === '' ? 0 : Number(h.rooms);
+          const childrenNoBed = h.childrenNoBed === '' ? 0 : Number(h.childrenNoBed);
+          const childNoBedCost = h.childNoBedCost === '' ? 0 : Number(h.childNoBedCost);
+
+          if (!Number.isInteger(nights) || nights < (i === 0 ? 1 : 0)) {
+            showError(i === 0
+              ? 'Please enter at least 1 night for Hotel 1.'
+              : `Hotel ${i + 1} nights must be zero or a whole number.`);
+            return;
+          }
+
+          if (
+            [price, mattressPrice, childNoBedCost].some((v) => !Number.isFinite(v) || v < 0) ||
+            [mattressQty, childrenNoBed].some((v) => !Number.isInteger(v) || v < 0)
+          ) {
+            showError(`Please enter non-negative prices and whole-number mattress and child quantities for Hotel ${i + 1}.`);
+            return;
+          }
+
+          if (!Number.isInteger(rooms) || rooms < 1) {
+            showError(`Please enter a whole room number (at least 1) for Hotel ${i + 1}.`);
+            return;
+          }
+        }
+
+        // Validate other charges & tax percentages
+        if ([vehicle, extras, marginRate, gstRate].some((val) => !Number.isFinite(val) || val < 0)) {
+          showError('Prices and percentages cannot be negative.');
+          return;
+        }
+
+        // Transform `hotels` array into itemized breakdown objects using `.map()`
+        const hotelBreakdowns = hotels.map((h, i) => {
+          const costs = getHotelCosts(h);
+          const rawLoc = (h.location || '').trim();
+          const locationText = i === 0
+            ? (rawLoc ? ` (${escapeHTML(rawLoc)})` : '')
+            : ` (${escapeHTML(rawLoc || 'Other location')})`;
+
+          return {
+            index: i + 1,
+            locationText,
+            ...costs
+          };
+        });
+
+        // Sum all hotel, mattress, and child costs using `.reduce()`
+        const allHotelsTotal = hotelBreakdowns.reduce((sum, item) => sum + item.total, 0);
+        const allMattressTotal = hotelBreakdowns.reduce((sum, item) => sum + item.mattressCost, 0);
+        const allChildTotal = hotelBreakdowns.reduce((sum, item) => sum + item.childCost, 0);
+
+        const baseCost = allHotelsTotal + vehicle + extras;
+        const marginAmount = (baseCost * marginRate) / 100;
+        const beforeGst = baseCost + marginAmount;
+        const gstAmount = (beforeGst * gstRate) / 100;
+        const grandTotal = beforeGst + gstAmount;
+        const perPersonPrice = grandTotal / persons;
+
+        // Render itemized rows for every hotel in the array
+        const hotelRowsHTML = hotelBreakdowns.map((item) => `
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">
+              Hotel ${item.index} room cost${item.locationText} (${item.rooms} ${item.rooms === 1 ? 'room' : 'rooms'} × ${item.nights} nights)
+            </span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(item.roomCost)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">
+              Hotel ${item.index} mattress cost (${item.mattressQty} mattresses × ${formatINR(item.mattressPrice)} × ${item.nights} nights)
+            </span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(item.mattressCost)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">
+              Hotel ${item.index} child cost (${item.childrenNoBed} children × ${item.nights} nights × ${formatINR(item.childNoBedCost)})
+            </span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(item.childCost)}</strong>
+          </div>
+        `).join('');
+
+        byId('resultRows').innerHTML = `
+          ${hotelRowsHTML}
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Total extra mattress charges</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(allMattressTotal)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Total child without extra bed charges</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(allChildTotal)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c] font-semibold">Total hotel cost</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(allHotelsTotal)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Vehicle cost</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(vehicle)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Extra charges</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(extras)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c] font-semibold">Base cost</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(baseCost)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Margin (${marginRate}%)</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(marginAmount)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">Price before GST</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(beforeGst)}</strong>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-[#edf1f5] text-[13px]">
+            <span class="text-[#5c6b7c]">GST (${gstRate}%)</span>
+            <strong class="text-[#26384b] text-right tabular-nums">${formatINR(gstAmount)}</strong>
+          </div>
+          <div class="flex justify-between items-center gap-4 -mx-4 sm:-mx-5 px-4 sm:px-5 py-4 bg-[#f0f7f4]">
+            <span class="text-[#245d48] text-sm font-extrabold">Final package price</span>
+            <strong class="text-emeraldBrand text-xl font-extrabold text-right tabular-nums">${formatINR(grandTotal)}</strong>
+          </div>
+        `;
+
+        byId('perPerson').textContent = formatINR(perPersonPrice);
+        byId('resultSection').classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // 5. RESET ALL: Reset Every Field and Array Item to Zero
+      // =========================================================================
+      function resetAll() {
+        hideError();
+        byId('resultSection').classList.add('hidden');
+        byId('resultRows').innerHTML = '';
+        byId('perPerson').textContent = formatINR(0);
+
+        // Reset all static numeric inputs to 0
+        byId('travellers').value = 0;
+        byId('vehicle').value = 0;
+        byId('extras').value = 0;
+        byId('margin').value = 0;
+        byId('gst').value = 0;
+
+        // Reset hotels array to a single zeroed hotel entry in automatic room mode
+        hotels = [
+          {
+            location: '',
+            price: 0,
+            mattressPrice: 0,
+            mattressQty: 0,
+            nights: 0,
+            rooms: 0,
+            isManualRooms: false,
+            childrenNoBed: 0,
+            childNoBedCost: 0
+          }
+        ];
+
+        renderHotels();
+      }
+
+      byId('calculateBtn').addEventListener('click', calculatePackage);
+      byId('resetBtn').addEventListener('click', resetAll);
+
+      // Initial render on load
+      renderHotels();
+    })();
+  </script>
+</body>
+</html>
